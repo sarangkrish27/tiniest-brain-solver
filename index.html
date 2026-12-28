@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiniest Brain Solver</title>
+<meta name="description" content="Enter your 10 assigned characters and download a Colab notebook that trains a ≤400-byte handwriting model for The Tiniest Brain.">
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7fb; --card:#ffffff; --text:#161a26; --muted:#5b6378;
+          --accent:#4f46e5; --accent2:#7c3aed; --border:#e2e5f0; --ok:#15803d; --bad:#dc2626; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d0f17; --card:#171a26; --text:#eef0f8; --muted:#9aa3ba; --border:#262b3f; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text);
+         display:flex; justify-content:center; padding:32px 16px 56px; }
+  main { width:100%; max-width:640px; }
+  .badge { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+           color:var(--accent); background:color-mix(in srgb, var(--accent) 12%, transparent);
+           padding:5px 10px; border-radius:999px; }
+  h1 { font-size:34px; line-height:1.15; margin:14px 0 8px; }
+  .sub { color:var(--muted); font-size:16px; line-height:1.55; margin:0 0 24px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:24px;
+          box-shadow:0 10px 30px rgba(20,24,60,.07); }
+  label { display:block; font-weight:650; margin-bottom:8px; }
+  .row { display:flex; gap:10px; }
+  input { flex:1; min-width:0; font-size:22px; letter-spacing:.18em; text-transform:uppercase; text-align:center;
+          padding:14px 10px; border-radius:12px; border:2px solid var(--border); background:transparent; color:var(--text);
+          font-family:ui-monospace,SFMono-Regular,Menlo,monospace; outline:none; }
+  input:focus { border-color:var(--accent); }
+  input.invalid { border-color:var(--bad); }
+  button { border:0; border-radius:12px; padding:14px 20px; font-size:16px; font-weight:700; cursor:pointer;
+           color:#fff; background:linear-gradient(135deg,var(--accent),var(--accent2)); white-space:nowrap; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .hint { min-height:22px; font-size:14px; margin-top:10px; color:var(--muted); }
+  .hint.bad { color:var(--bad); } .hint.ok { color:var(--ok); }
+  .slots { display:flex; gap:6px; margin-top:14px; }
+  .slot { flex:1; aspect-ratio:1; display:grid; place-items:center; border:1.5px dashed var(--border);
+          border-radius:10px; font-family:ui-monospace,monospace; font-size:18px; color:var(--muted); }
+  .slot.filled { border-style:solid; border-color:var(--accent); color:var(--text); font-weight:700; }
+  ol { line-height:1.65; color:var(--muted); padding-left:22px; }
+  ol b { color:var(--text); }
+  .note { border-left:4px solid var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent);
+          padding:12px 16px; border-radius:0 12px 12px 0; font-size:14.5px; line-height:1.55; margin-top:20px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:18px; }
+  .stat { border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center; }
+  .stat b { display:block; font-size:19px; } .stat span { font-size:12.5px; color:var(--muted); }
+  footer { color:var(--muted); font-size:13px; line-height:1.6; margin-top:22px; text-align:center; }
+  .madeby { display:inline-flex; align-items:center; gap:8px; margin-top:10px; color:var(--muted);
+            text-decoration:none; font-weight:650; }
+  .madeby:hover { color:var(--accent); }
+  .madeby img { width:28px; height:28px; border-radius:50%; object-fit:cover;
+                border:2px solid var(--border); }
+  @media (max-width:520px){ .row{flex-direction:column} h1{font-size:28px} .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<main>
+  <span class="badge">The Tiniest Brain · GA8 Q10</span>
+  <h1>Get a notebook that trains your model</h1>
+  <p class="sub">Enter your 10 assigned characters exactly as the question shows them.
+     You will download a notebook with your code already inside. Run it in Google Colab
+     (free GPU) or on your own laptop, and it produces <b>model.json</b>.</p>
+
+  <section class="card">
+    <label for="chars">Your 10 characters</label>
+    <div class="row">
+      <input id="chars" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false"
+             placeholder="038ACFNTXY" aria-describedby="hint">
+      <button id="download" disabled>Download notebook</button>
+    </div>
+    <div class="slots" id="slots" aria-hidden="true"></div>
+    <p class="hint" id="hint">Example: 038ACFNTXY — order matters, copy it exactly.</p>
+
+    <div class="grid">
+      <div class="stat"><b>≤ 400 bytes</b><span>1.5-mark size tier</span></div>
+      <div class="stat"><b>≥ 95% target</b><span>on unseen nudged images</span></div>
+      <div class="stat"><b>No sign-up</b><span>nothing is uploaded</span></div>
+    </div>
+
+    <ol>
+      <li><b>Download</b> the notebook for your characters.</li>
+      <li>Open <b>Google Colab</b> → File → Upload notebook → choose the file.
+          (Runtime → Change runtime type → GPU makes it faster.)</li>
+      <li>Click <b>Runtime → Run all</b> and wait. It downloads the handwriting data,
+          trains, tests on unseen nudged characters, and retries with new seeds if needed.</li>
+      <li>It saves and downloads <b>model.json</b> with a final report:
+          accuracy, byte size, layers and MACs.</li>
+      <li>Use one exam <b>check</b> before saving, and reserve your last check for <b>Save</b>.</li>
+    </ol>
+
+    <div class="note"><b>Honest note:</b> this targets the reliable <b>1.5-mark</b> tier
+      (≤400 bytes), not the very hard 260-byte tier. The notebook shows its measured
+      accuracy and warns you if it is below 95% — never save a model that failed its
+      local test over a passing answer.</div>
+  </section>
+
+  <footer>Your characters never leave your browser — the notebook is generated on this page.
+    Training happens in your Colab or on your laptop.<br>
+    <a class="madeby" href="https://hi-sarang.vercel.app/" target="_blank" rel="noopener">
+      
+      <span>Made by Sarang</span>
+    </a>
+  </footer>
+</main>
+
+<script>
+const SOLVER_SOURCE = "\"\"\"Tiniest Brain solver: train a <=400-byte model for 10 assigned characters.\n\nTargets the 1.5-mark tier reliably rather than promising the 260-byte tier.\nData: EMNIST Balanced + EMNIST ByClass (exact Balanced-test images excluded\nfrom ByClass training). Checkpoint selection uses clean held-out nudged data.\n\"\"\"\nimport argparse, copy, gzip, hashlib, json, math, os, time, urllib.request\nimport numpy as np\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\nALL = \"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\"\nBAL_BASE = \"https://huggingface.co/datasets/Royc30ne/emnist-balanced/resolve/main/emnist-balanced-\"\nBC_BASE = \"https://huggingface.co/datasets/Royc30ne/emnist-byclass/resolve/main/emnist-byclass-\"\nDEVICE = torch.device(\"cuda\" if torch.cuda.is_available() else\n                      \"mps\" if hasattr(torch.backends, \"mps\") and torch.backends.mps.is_available() else \"cpu\")\n\ndef download(url, path):\n    if os.path.exists(path) and os.path.getsize(path) > 0:\n        return path\n    print(f\"Downloading {os.path.basename(path)} ...\", flush=True)\n    part = path + \".part\"\n    for attempt in range(4):\n        try:\n            urllib.request.urlretrieve(url, part)\n            os.replace(part, path)\n            return path\n        except OSError as e:\n            print(f\"  retry {attempt+1}/4: {e}\", flush=True); time.sleep(2 ** attempt)\n    raise RuntimeError(f\"Could not download {url}\")\n\ndef read_idx(data_dir, base, prefix, split):\n    raw = []\n    for kind, offset in ((\"images-idx3\", 16), (\"labels-idx1\", 8)):\n        name = f\"{prefix}{split}-{kind}-ubyte.gz\"\n        path = download(base + f\"{split}-{kind}-ubyte.gz\", os.path.join(data_dir, name))\n        with gzip.open(path, \"rb\") as fh:\n            raw.append(np.frombuffer(fh.read(), np.uint8, offset=offset))\n    imgs = raw[0].reshape(-1, 28, 28).transpose(0, 2, 1).copy()  # exam orientation\n    return imgs, raw[1]\n\ndef prep(imgs):\n    x = torch.tensor(imgs).float().unsqueeze(1)\n    return (F.avg_pool2d(x, 2) / 17).round().clamp(0, 15) / 15\n\ndef select(imgs, labels, chars):\n    keep_ids = [ALL.index(c) for c in chars]\n    mask = np.isin(labels, keep_ids)\n    y = np.array([chars.index(ALL[v]) for v in labels[mask]], dtype=np.int64)\n    return imgs[mask], y\n\ndef build_data(chars, data_dir=\".\", use_byclass=True):\n    os.makedirs(data_dir, exist_ok=True)\n    bal_tr_i, bal_tr_y = read_idx(data_dir, BAL_BASE, \"emnist-balanced-\", \"train\")\n    bal_te_i, bal_te_y = read_idx(data_dir, BAL_BASE, \"emnist-balanced-\", \"test\")\n    tr_i, tr_y = select(bal_tr_i, bal_tr_y, chars)\n    te_i, te_y = select(bal_te_i, bal_te_y, chars)\n    rng = np.random.default_rng(42)\n    bal_train, bal_val = [], []\n    for c in range(10):\n        ids = np.where(tr_y == c)[0]; rng.shuffle(ids)\n        bal_val.extend(ids[:400]); bal_train.extend(ids[400:])\n    data = {\n        \"bal_x\": prep(tr_i[bal_train]), \"bal_y\": torch.tensor(tr_y[bal_train]),\n        \"bal_val_x\": prep(tr_i[bal_val]), \"bal_val_y\": torch.tensor(tr_y[bal_val]),\n        \"test_x\": prep(te_i), \"test_y\": torch.tensor(te_y),\n    }\n    if use_byclass:\n        bc_i, bc_y_raw = read_idx(data_dir, BC_BASE, \"emnist-byclass-\", \"train\")\n        bc_i, bc_y = select(bc_i, bc_y_raw, chars)\n        test_hashes = {hashlib.md5(img.tobytes()).digest() for img in te_i}\n        seen, keep = set(), []\n        for i, img in enumerate(bc_i):\n            h = hashlib.md5(img.tobytes()).digest()\n            if h in test_hashes or h in seen:\n                continue\n            seen.add(h); keep.append(i)\n        bc_i, bc_y = bc_i[keep], bc_y[keep]\n        rng = np.random.default_rng(999)\n        bc_train, bc_val = [], []\n        for c in range(10):\n            ids = np.where(bc_y == c)[0]; rng.shuffle(ids)\n            bc_val.extend(ids[:800]); bc_train.extend(ids[800:800 + 15200])\n        data.update({\n            \"bc_x\": prep(bc_i[bc_train]), \"bc_y\": torch.tensor(bc_y[bc_train]),\n            \"bc_val_x\": prep(bc_i[bc_val]), \"bc_val_y\": torch.tensor(bc_y[bc_val]),\n        })\n    else:\n        data.update({\"bc_x\": data[\"bal_x\"], \"bc_y\": data[\"bal_y\"],\n                     \"bc_val_x\": data[\"bal_val_x\"], \"bc_val_y\": data[\"bal_val_y\"]})\n    def reps(x, y, n, seed):\n        gen = torch.Generator().manual_seed(seed)\n        return torch.cat([nudge(x, gen=gen) for _ in range(n)]), y.repeat(n)\n    data[\"val_bal\"] = reps(data[\"bal_val_x\"], data[\"bal_val_y\"], 5, 777)\n    data[\"val_bc\"] = reps(data[\"bc_val_x\"], data[\"bc_val_y\"], 2, 888)\n    data[\"bal_idx\"] = [np.where(data[\"bal_y\"].numpy() == c)[0] for c in range(10)]\n    data[\"bc_idx\"] = [np.where(data[\"bc_y\"].numpy() == c)[0] for c in range(10)]\n    print(f\"Data ready: Balanced train {len(data['bal_x']):,}, ByClass train {len(data['bc_x']):,}, \"\n          f\"holdout {len(data['bal_val_x'])+len(data['bc_val_x']):,}, test {len(data['test_x']):,}\", flush=True)\n    return data\n\ndef nudge(x, gen=None, widen=1.0):\n    n = len(x)\n    a = (torch.rand(n, generator=gen) - 0.5) * 0.3 * widen\n    s = 1 + (torch.rand(n, generator=gen) - 0.5) * 0.16 * widen\n    t = (torch.rand(n, 2, generator=gen) - 0.5) * 0.2 * widen\n    m = torch.stack([torch.stack([s*a.cos(), -s*a.sin(), t[:, 0]], 1),\n                     torch.stack([s*a.sin(), s*a.cos(), t[:, 1]], 1)], 1)\n    return F.grid_sample(x, F.affine_grid(m, x.shape, align_corners=False), align_corners=False)\n\nclass QParam(nn.Module):\n    \"\"\"Latent weights in integer-grid units, gradually sharpened and locked.\n\n    Early training is almost continuous; by the end the forward pass uses the\n    exact exported integers, so there is no quantisation shock at export.\n    \"\"\"\n    def __init__(self, shape, bits, scale, init_val=None):\n        super().__init__()\n        self.shape, self.bits = tuple(shape), bits\n        self.limit = 2 ** (bits - 1)\n        self.log_s = nn.Parameter(torch.tensor(math.log(scale)))\n        if init_val is not None:\n            values = torch.full(shape, float(init_val))\n        else:\n            std = 0.6 if bits == 1 else max(0.5, self.limit * 0.43)\n            values = torch.randn(shape) * std\n        self.latent = nn.Parameter(values)\n        self.register_buffer(\"frozen\", torch.zeros(shape, dtype=torch.bool))\n        self.register_buffer(\"fixed\", torch.zeros(shape))\n    def discrete(self):\n        if self.bits == 1:\n            return torch.where(self.latent >= 0, 1.0, -1.0)\n        return self.latent.round().clamp(-self.limit, self.limit - 1)\n    @torch.no_grad()\n    def lock(self, fraction):\n        count = round(self.latent.numel() * fraction) - int(self.frozen.sum())\n        if count <= 0:\n            return\n        disc = self.discrete()\n        dist = (self.latent - disc).abs().masked_fill(self.frozen, float(\"inf\"))\n        ids = dist.flatten().topk(count, largest=False).indices\n        self.fixed.view(-1)[ids] = disc.flatten()[ids]\n        self.frozen.view(-1)[ids] = True\n    def forward(self, sharpness=0.0):\n        v = self.latent.clamp(-self.limit, max(1, self.limit - 1))\n        z = v + sharpness * (self.discrete() - v).detach()\n        z = torch.where(self.frozen, self.fixed, z)\n        return z * self.log_s.exp()\n    def export(self):\n        with torch.no_grad():\n            data = torch.where(self.frozen, self.fixed, self.discrete())\n            return {\"shape\": list(self.shape), \"bits\": self.bits,\n                    \"scale\": float(self.log_s.exp()),\n                    \"data\": [int(v) for v in data.flatten().tolist()]}\n\nclass Net(nn.Module):\n    \"\"\"Conv(4-bit) -> tanh -> maxpool -> binary conv -> tanh -> avgpool -> dense(2-bit).\n    8 -> 17 channels = 396 bytes by the exam formula.\"\"\"\n    def __init__(self, c1=8, c2=17):\n        super().__init__()\n        self.tensors = nn.ModuleDict({\n            \"a\":  QParam((c1, 1, 3, 3), 4, scale=0.08),\n            \"ab\": QParam((c1,), 8, scale=0.01, init_val=0.0),\n            \"b\":  QParam((c2, c1, 3, 3), 1, scale=0.19),\n            \"bb\": QParam((c2,), 4, scale=0.12, init_val=0.0),\n            \"d\":  QParam((10, c2 * 4), 2, scale=0.25),\n        })\n        self.layers = [\n            {\"op\": \"conv\", \"out\": c1, \"kernel\": 3, \"pad\": 0, \"weight\": \"a\", \"bias\": \"ab\"},\n            {\"op\": \"tanh\"}, {\"op\": \"maxpool\", \"size\": 2},\n            {\"op\": \"conv\", \"out\": c2, \"kernel\": 3, \"pad\": 0, \"weight\": \"b\", \"bias\": \"bb\"},\n            {\"op\": \"tanh\"}, {\"op\": \"avgpool\", \"size\": 2},\n            {\"op\": \"dense\", \"out\": 10, \"weight\": \"d\"},\n        ]\n    def forward(self, x, sharpness=0.0):\n        w = {k: g(sharpness) for k, g in self.tensors.items()}\n        x = torch.tanh(F.conv2d(x, w[\"a\"], w[\"ab\"]))\n        x = F.max_pool2d(x, 2)\n        x = torch.tanh(F.conv2d(x, w[\"b\"], w[\"bb\"]))\n        x = F.avg_pool2d(x, 2)\n        return F.linear(x.flatten(1), w[\"d\"])\n    def export(self):\n        return {\"layers\": copy.deepcopy(self.layers),\n                \"tensors\": {k: g.export() for k, g in self.tensors.items()}}\n\ndef model_size(model):\n    return sum(math.ceil(len(t[\"data\"]) * t[\"bits\"] / 8) + 4 for t in model[\"tensors\"].values())\n\ndef model_macs(model):\n    channels, width, macs = 1, 14, 0\n    for layer in model[\"layers\"]:\n        if layer[\"op\"] == \"conv\":\n            width = width + 2 * layer.get(\"pad\", 0) - layer[\"kernel\"] + 1\n            macs += width * width * layer[\"out\"] * channels * layer[\"kernel\"] ** 2 // layer.get(\"groups\", 1)\n            channels = layer[\"out\"]\n        elif layer[\"op\"] == \"dense\":\n            macs += width * width * channels * layer[\"out\"]; width, channels = 1, layer[\"out\"]\n        elif layer[\"op\"] in (\"maxpool\", \"avgpool\"):\n            width = 1 if layer[\"size\"] == \"all\" else width // layer[\"size\"]\n    return macs\n\n@torch.no_grad()\ndef run_exported(model, x):\n    T = {k: torch.tensor(t[\"data\"], dtype=torch.float32, device=x.device).reshape(t[\"shape\"]) * t[\"scale\"]\n         for k, t in model[\"tensors\"].items()}\n    for layer in model[\"layers\"]:\n        w, b = T.get(layer.get(\"weight\")), T.get(layer.get(\"bias\"))\n        if layer[\"op\"] == \"conv\":\n            x = F.conv2d(x, w, b, layer.get(\"stride\", 1), layer.get(\"pad\", 0), 1, layer.get(\"groups\", 1))\n        elif layer[\"op\"] == \"dense\":\n            x = F.linear(x.flatten(1), w, b)\n        elif layer[\"op\"] in (\"maxpool\", \"avgpool\"):\n            k = x.shape[2:] if layer[\"size\"] == \"all\" else layer[\"size\"]\n            x = (F.max_pool2d if layer[\"op\"] == \"maxpool\" else F.avg_pool2d)(x, k)\n        else:\n            x = {\"relu\": torch.relu, \"abs\": torch.abs, \"tanh\": torch.tanh}[layer[\"op\"]](x)\n    return x.flatten(1)\n\n@torch.no_grad()\ndef accuracy(model, x, y):\n    correct = 0\n    for i in range(0, len(x), 2000):\n        xb = x[i:i+2000].to(DEVICE)\n        correct += (run_exported(model, xb).argmax(1).cpu() == y[i:i+2000]).sum().item()\n    return correct / len(x)\n\ndef val_score(model, data):\n    return (accuracy(model, *data[\"val_bal\"]) + accuracy(model, *data[\"val_bc\"])) / 2\n\ndef sample_batch(data, bs=256, bal_frac=0.5):\n    classes = np.random.randint(0, 10, bs)\n    use_bal = np.random.rand(bs) < bal_frac\n    xs, ys = [], []\n    for c in range(10):\n        for bal in (True, False):\n            n = int(((classes == c) & (use_bal == bal)).sum())\n            if not n: continue\n            pool = data[\"bal_idx\"][c] if bal else data[\"bc_idx\"][c]\n            ids = pool[np.random.randint(0, len(pool), n)]\n            xs.append(data[\"bal_x\"][ids] if bal else data[\"bc_x\"][ids])\n            ys.append(torch.full((n,), c, dtype=torch.long))\n    x, y = torch.cat(xs), torch.cat(ys)\n    perm = torch.randperm(len(x))\n    return x[perm].to(DEVICE), y[perm].to(DEVICE)\n\ndef train_seed(data, seed, steps=12000, lr=0.022, widen=0.85):\n    torch.manual_seed(seed); np.random.seed(seed)\n    net = Net().to(DEVICE)\n    assert model_size(net.export()) <= 400\n    opt = torch.optim.Adam(net.parameters(), lr=lr)\n    best, best_val = net.export(), val_score(net.export(), data)\n    t0 = time.time()\n    for step in range(1, steps + 1):\n        progress = step / steps\n        sharpness = min(1.0, max(0.0, (progress - 0.15) / 0.65))\n        if step % 20 == 0:\n            for key, g in net.tensors.items():\n                lo, hi = {\"d\": (0.20, 0.60), \"b\": (0.30, 0.75), \"a\": (0.55, 0.85)}.get(key, (0.75, 0.95))\n                g.lock(min(1.0, max(0.0, (progress - lo) / (hi - lo))))\n        opt.param_groups[0][\"lr\"] = lr * (0.05 + 0.95 * math.cos(progress * math.pi / 2) ** 2)\n        x, y = sample_batch(data)\n        loss = F.cross_entropy(net(nudge(x, widen=widen), sharpness), y, label_smoothing=0.02)\n        opt.zero_grad(); loss.backward()\n        torch.nn.utils.clip_grad_norm_(net.parameters(), 3.0)\n        opt.step()\n        with torch.no_grad():\n            for g in net.tensors.values():\n                g.latent.clamp_(-g.limit, max(1, g.limit - 1))\n        if step % 600 == 0 or step == steps:\n            cand = net.export(); val = val_score(cand, data)\n            if val > best_val:\n                best, best_val = cand, val\n            print(f\"  seed {seed} step {step}/{steps} loss {loss.item():.3f} \"\n                  f\"holdout {val:.2%} best {best_val:.2%} ({time.time()-t0:.0f}s)\", flush=True)\n    return best, best_val\n\ndef final_report(model, data, chars):\n    plain = accuracy(model, data[\"test_x\"], data[\"test_y\"])\n    gen = torch.Generator().manual_seed(999)\n    accs, per_class = [], np.zeros(10); counts = np.zeros(10)\n    for _ in range(10):\n        pred = []\n        for i in range(0, len(data[\"test_x\"]), 1000):\n            xb = nudge(data[\"test_x\"][i:i+1000], gen=gen).to(DEVICE)\n            pred.append(run_exported(model, xb).argmax(1).cpu())\n        pred = torch.cat(pred); y = data[\"test_y\"]\n        accs.append((pred == y).float().mean().item())\n        for c in range(10):\n            per_class[c] += (pred[y == c] == c).sum().item(); counts[c] += (y == c).sum().item()\n    print(f\"\\nFINAL for {chars}: {model_size(model)} bytes, {len(model['layers'])} layers, \"\n          f\"{model_macs(model):,} MACs\")\n    print(f\"  plain test {plain:.2%} | nudged x10 {np.mean(accs):.2%} \"\n          f\"(min {min(accs):.2%}, max {max(accs):.2%})\")\n    print(\"  per character: \" + \", \".join(f\"{chars[c]} {per_class[c]/counts[c]:.1%}\" for c in range(10)))\n    return plain, float(np.mean(accs))\n\ndef solve(chars, seeds=(1, 2, 3), steps=12000, data_dir=\".\", out=\"model.json\", target=0.96):\n    chars = chars.strip().upper()\n    if len(chars) != 10 or len(set(chars)) != 10 or not set(chars) <= set(ALL):\n        raise ValueError(\"Enter exactly 10 unique characters from 0-9 and A-Z, in the exam's order.\")\n    print(f\"Solving for {chars} on {DEVICE} (target: <=400 bytes, >=95% nudged; safe target {target:.0%} holdout)\")\n    data = build_data(chars, data_dir)\n    best, best_val = None, -1\n    for seed in seeds:\n        model, val = train_seed(data, seed, steps=steps)\n        print(f\"Seed {seed} done: holdout {val:.2%}\", flush=True)\n        if val > best_val:\n            best, best_val = model, val\n        if best_val >= target:\n            print(\"Safe target reached; stopping early.\", flush=True); break\n    plain, nudged = final_report(best, data, chars)\n    with open(out, \"w\") as f:\n        json.dump(best, f, separators=(\",\", \":\"))\n    print(f\"Saved {out}\")\n    if nudged >= 0.955:\n        print(\"Looks safe for the 1.5-mark tier. Still use one exam check before saving, \"\n              \"and reserve your last check for Save.\")\n    elif nudged >= 0.95:\n        print(\"Above 95% locally but with a thin margin. Use an exam check before saving; \"\n              \"do not overwrite a better saved answer.\")\n    else:\n        print(\"WARNING: below 95% locally. Do not save this over a passing answer. \"\n              \"Try more seeds (increase SEEDS in the notebook) or a different run.\")\n    return best, {\"holdout\": best_val, \"plain\": plain, \"nudged\": nudged, \"bytes\": model_size(best)}\n";
+const ALL = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const input = document.getElementById("chars");
+const button = document.getElementById("download");
+const hint = document.getElementById("hint");
+const slots = document.getElementById("slots");
+for (let i = 0; i < 10; i++) {
+  const d = document.createElement("div"); d.className = "slot"; d.textContent = "·"; slots.appendChild(d);
+}
+
+function clean(value) { return value.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 10); }
+
+function validate(chars) {
+  if (chars.length === 0) return { ok:false, msg:"Example: 038ACFNTXY — order matters, copy it exactly." };
+  if (chars.length < 10) return { ok:false, msg:`${chars.length}/10 characters — keep going.` };
+  if (new Set(chars).size !== 10) return { ok:false, msg:"Characters must all be different. Check for a repeat." };
+  return { ok:true, msg:`Ready: ${chars} — download your notebook.` };
+}
+
+function refresh() {
+  const chars = clean(input.value);
+  if (input.value !== chars) input.value = chars;
+  [...slots.children].forEach((slot, i) => {
+    slot.textContent = chars[i] || "·";
+    slot.classList.toggle("filled", Boolean(chars[i]));
+  });
+  const v = validate(chars);
+  button.disabled = !v.ok;
+  input.classList.toggle("invalid", chars.length === 10 && !v.ok);
+  hint.textContent = v.msg;
+  hint.className = "hint " + (v.ok ? "ok" : (chars.length === 10 ? "bad" : ""));
+  return chars;
+}
+input.addEventListener("input", refresh);
+input.addEventListener("keydown", e => { if (e.key === "Enter" && !button.disabled) button.click(); });
+
+function mdCell(text) { return { cell_type:"markdown", metadata:{}, source:text.split("\n").map(l => l + "\n") }; }
+function codeCell(text) {
+  return { cell_type:"code", execution_count:null, metadata:{}, outputs:[],
+           source:text.split("\n").map(l => l + "\n") };
+}
+
+function makeNotebook(chars) {
+  const intro = [
+    `# The Tiniest Brain solver — ${chars}`,
+    "",
+    "This notebook trains a **≤400-byte** handwriting model for your 10 characters",
+    "(the **1.5-mark** size tier) and saves `model.json`.",
+    "",
+    "**How to run:** Runtime → Run all. A GPU runtime is faster but not required.",
+    "It downloads EMNIST handwriting data (about 200 MB, once), trains, tests on",
+    "unseen nudged characters, and retries with new seeds until the holdout is safe",
+    "or the seeds run out. Read the final report before submitting.",
+    "",
+    "> Use one exam check before saving, and reserve your last check for Save.",
+    "> Never save a model whose local accuracy is below 95% over a passing answer."
+  ].join("\n");
+  const config = [
+    "# Your assigned characters, in the exam's exact order.",
+    `CHARS = "${chars}"`,
+    "",
+    "# Seeds are tried in order until the holdout accuracy is safely high.",
+    "# Add more seeds (e.g. (1, 2, 3, 4, 5)) if your characters are hard.",
+    "SEEDS = (1, 2, 3)",
+    "STEPS_PER_SEED = 12000"
+  ].join("\n");
+  const run = [
+    "model, stats = solve(CHARS, seeds=SEEDS, steps=STEPS_PER_SEED, out=\"model.json\")",
+    "print(stats)",
+    "",
+    "# In Colab, download model.json to your computer automatically.",
+    "try:",
+    "    from google.colab import files",
+    "    files.download(\"model.json\")",
+    "except ImportError:",
+    "    print(\"model.json is in the current folder.\")"
+  ].join("\n");
+  return {
+    cells: [mdCell(intro), codeCell(config), codeCell(SOLVER_SOURCE), codeCell(run)],
+    metadata: {
+      kernelspec: { display_name: "Python 3", language: "python", name: "python3" },
+      language_info: { name: "python", version: "3" },
+      accelerator: "GPU",
+      colab: { provenance: [] }
+    },
+    nbformat: 4, nbformat_minor: 5
+  };
+}
+
+button.addEventListener("click", () => {
+  const chars = refresh();
+  if (!validate(chars).ok) return;
+  const blob = new Blob([JSON.stringify(makeNotebook(chars), null, 1)], { type: "application/x-ipynb+json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `tiniest-brain-solver-${chars}.ipynb`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  hint.textContent = `Downloaded tiniest-brain-solver-${chars}.ipynb — open it in Colab and Run all.`;
+  hint.className = "hint ok";
+});
+refresh();
+</script>
+</body>
+</html>
